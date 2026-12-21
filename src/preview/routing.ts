@@ -20,7 +20,7 @@ export function parsePreviewRoute(target: string): PreviewRoute | undefined {
   const path = queryStart < 0 ? target : target.slice(0, queryStart);
   const query = queryStart < 0 ? "" : target.slice(queryStart);
   const [, , appId, ...segments] = path.split("/");
-  if (!appId || !appIdPattern.test(appId)) return undefined;
+  if (!appId || !appIdPattern.test(appId) || path.includes("//")) return undefined;
 
   try {
     return {
