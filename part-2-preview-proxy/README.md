@@ -1,9 +1,9 @@
 # Part 2: Tenant-safe preview proxy
 
-`createPreviewProxy` is exported from `dist/preview/index.js` after a build. It returns a Node HTTP server; call `listen` to run it. The registry is a trusted configuration mapping each app ID to a workspace and an HTTP sandbox origin. Public host and scheme used for forwarding are configured, not copied from inbound requests. Preview HTML is streamed unchanged; the sandbox must configure its asset and HMR URLs to use the preview prefix.
+`createPreviewProxy` is exported from `dist/part-2-preview-proxy/src/index.js` after a build. It returns a Node HTTP server; call `listen` to run it. The registry is a trusted configuration mapping each app ID to a workspace and an HTTP sandbox origin. Public host and scheme used for forwarding are configured, not copied from inbound requests. Preview HTML is streamed unchanged; the sandbox must configure its asset and HMR URLs to use the preview prefix.
 
 ```ts
-import { createPreviewProxy } from "./dist/preview/index.js";
+import { createPreviewProxy } from "./dist/part-2-preview-proxy/src/index.js";
 
 const gateway = createPreviewProxy({
   apps: new Map([["store", { workspaceId: "merchant", origin: "http://127.0.0.1:4001" }]]),
@@ -25,3 +25,19 @@ A trusted issuer can use `signPreviewToken` with the current key and a short Uni
 Run `npm test`. The local suite covers token rotation, invalid and expired credentials, tenant and app binding, forwarding and redirects, sandbox refusal and timeout, upgrade authorization, message delivery, and live expiry. It does not contain request-smuggling or traversal reproduction tests, so it does not claim attack-suite coverage.
 
 The registry is an in-memory configuration snapshot. It does not discover sandboxes or wake a cold sandbox. The principal production gap is origin isolation for untrusted app content: path prefixes isolate routing, not browser origins. Start with a dedicated origin boundary, a trusted session-issuance flow and explicit framing policy, then verify those assumptions in real browsers.
+
+## Assumptions
+
+- The registry and public origin are trusted configuration. Each sandbox serves one app, and the app uses the preview prefix for assets and HMR.
+- A TLS edge and a trusted same-site bootstrap handle browser session issuance. This proxy checks credentials; it does not mint browser cookies.
+- A URL path prefix separates routes, not browser origins. Real browser isolation and hot reload are not established by the local mocks.
+
+## With another day
+
+I would put a real HMR app behind the proxy on a dedicated preview origin. In a real iframe, I would verify that assets load under the preview prefix, an authorized HMR update reaches the app, and the live socket closes when its credential expires. I would also check the browser's cookie and framing behavior before relying on this setup.
+
+## Code and tests
+
+- [Proxy server](src/server.ts), [route parsing and redirects](src/routing.ts), and [credential verification](src/token.ts)
+- [Local HTTP and WebSocket tests](test/preview-proxy.test.mjs) and [routing and token checks](test/preview-boundary.test.mjs)
+- [Focused walkthrough](../docs/walkthrough.md#part-2-deny-before-opening-a-connection)

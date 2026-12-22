@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import test from "node:test";
-import { createTokenVerifier, signPreviewToken } from "../dist/preview/token.js";
-import { parsePreviewRoute, rewriteLocation } from "../dist/preview/routing.js";
+import { createTokenVerifier, signPreviewToken } from "../../dist/part-2-preview-proxy/src/token.js";
+import { parsePreviewRoute, rewriteLocation } from "../../dist/part-2-preview-proxy/src/routing.js";
 
 test("tokens signed by either active key are accepted during rotation", () => {
   const current = randomBytes(32);

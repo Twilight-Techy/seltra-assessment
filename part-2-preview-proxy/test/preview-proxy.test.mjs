@@ -4,7 +4,7 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import test from "node:test";
 import { WebSocket, WebSocketServer } from "ws";
-import { createPreviewProxy, signPreviewToken } from "../dist/preview/index.js";
+import { createPreviewProxy, signPreviewToken } from "../../dist/part-2-preview-proxy/src/index.js";
 
 const key = randomBytes(32);
 const publicOrigin = "https://preview.example.test";

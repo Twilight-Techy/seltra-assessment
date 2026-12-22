@@ -1,6 +1,6 @@
 # Part 1: Run-state reducer
 
-Use `npm test` from the repository root. After a build, the entry point is `dist/reducer/index.js`.
+Use `npm test` from the repository root. After a build, the entry point is `dist/part-1-run-state/src/index.js`.
 
 Each run has its own cursor and pending map. When an event arrives, the reducer records it and applies consecutive events starting at the cursor plus one. No event after a gap can affect the attempt, completed steps or verification. For example, Seltra's `run_d` has sequence 8 and 9 buffered at cursor 6; it reports a gap at 7 instead of reporting completion. If 7 arrives and nothing in that attempt passed verification, the run becomes `completed_unverified`.
 
@@ -14,3 +14,14 @@ A checkpoint contains the folded state, its cursor, the pending events and the d
 - The checkpoint is versioned and intended for trusted storage. The runtime API accepts typed JSON events. Unknown event types consume their sequence number but do not change the state.
 
 For valid input, each unique event is buffered and folded once, using expected constant-time map operations apart from payload normalization and state changes. Returning a snapshot also scans the uncommitted sequence span to report every missing number and sorts the completed step numbers. The duplicate index retains evidence for committed events so a late conflicting delivery is still detectable after restart.
+
+## With another day
+
+I would connect the checkpoint seam to a durable event source and test a restart on both sides of the checkpoint commit. After the restart, a replayed delivery should not advance the run twice, and no acknowledged event should be missing from the restored state.
+
+## Code and tests
+
+- [Reducer, pending buffer, and checkpoints](src/index.ts)
+- [Ordered state transitions](src/state.ts)
+- [Fixture and reducer tests](test/reducer.test.mjs) and [state transition tests](test/state.test.mjs)
+- [Focused walkthrough](../docs/walkthrough.md#part-1-dont-infer-progress-across-a-gap)

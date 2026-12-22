@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { createReducer, EventConflictError } from "../dist/reducer/index.js";
+import { createReducer, EventConflictError } from "../../dist/part-1-run-state/src/index.js";
 
 const fixture = readFileSync(new URL("./fixtures/run-events.jsonl", import.meta.url), "utf8")
   .trim().split(/\r?\n/).map(JSON.parse);

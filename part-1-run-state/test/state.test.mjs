@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyInOrder, initialState } from "../dist/reducer/state.js";
+import { applyInOrder, initialState } from "../../dist/part-1-run-state/src/state.js";
 
 test("a resume retains only earlier work and requires fresh verification", () => {
   const state = initialState();

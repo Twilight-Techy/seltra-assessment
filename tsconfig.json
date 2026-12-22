@@ -3,12 +3,10 @@
     "target": "ES2022",
     "module": "NodeNext",
     "strict": true,
-    "rootDir": "src",
+    "rootDir": ".",
     "outDir": "dist",
     "declaration": true,
     "noEmitOnError": true
   },
-  "include": [
-    "src/**/*.ts"
-  ]
+  "include": ["part-1-run-state/src/**/*.ts", "part-2-preview-proxy/src/**/*.ts"]
 }
